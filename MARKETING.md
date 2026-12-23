@@ -1,4 +1,4 @@
-# VibeHackCheck: Reel Funnel (drafts only, nothing posted)
+# VibeGuard: Reel Funnel (drafts only, nothing posted)
 
 Product: free scan → score /100 → full report ₹1,499 / $19.
 Keyword: **CHECK**. Landing: Vercel frontend URL (fill after deploy).

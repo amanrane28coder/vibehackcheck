@@ -1,1 +1,1 @@
-{"description":"VibeHackCheck scan API — benign, consent-gated security checks for vibe-coded apps","engines":{"node":">=18"},"main":"server.js","name":"vibehackcheck-api","private":true,"scripts":{"start":"node server.js","test":"node test.js"},"version":"1.0.0"}
+{"description":"VibeGuard scan API — benign, consent-gated security checks for vibe-coded apps","engines":{"node":">=18"},"main":"server.js","name":"vibeguard-api","private":true,"scripts":{"start":"node server.js","test":"node test.js"},"version":"1.0.0"}

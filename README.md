@@ -1,4 +1,4 @@
-# VibeHackCheck
+# VibeGuard
 
 Can a hacker break your vibe-coded app? Free consent-gated surface scan, score /100, exact fixes. Full report ₹1,499 / $19 (guided manual checklist).
 

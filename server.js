@@ -1,4 +1,4 @@
-// VibeHackCheck scan API — standalone Node service for Railway.
+// VibeGuard scan API — standalone Node service for Railway.
 // Benign, consent-gated checks only. No exploitation, no brute force,
 // no auth attempts, secret values are never returned.
 const http = require('http');
@@ -72,7 +72,7 @@ async function safeFetch(rawUrl, maxRedirects = 3) {
       res = await fetch(u, {
         redirect: 'manual',
         signal: ctrl.signal,
-        headers: { 'User-Agent': 'VibeHackCheck/1.0 (+consent-gated security scan)', Accept: 'text/html,*/*' },
+        headers: { 'User-Agent': 'VibeGuard/1.0 (+consent-gated security scan)', Accept: 'text/html,*/*' },
       });
     } finally { clearTimeout(timer); }
     if ([301, 302, 303, 307, 308].includes(res.status)) {
@@ -108,7 +108,7 @@ async function probeStatus(baseUrl, path) {
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), FETCH_TIMEOUT_MS);
     try {
-      const res = await fetch(u, { method: 'GET', redirect: 'manual', signal: ctrl.signal, headers: { 'User-Agent': 'VibeHackCheck/1.0' } });
+      const res = await fetch(u, { method: 'GET', redirect: 'manual', signal: ctrl.signal, headers: { 'User-Agent': 'VibeGuard/1.0' } });
       if (res.body) { try { await res.body.cancel(); } catch {} }
       return res.status;
     } finally { clearTimeout(timer); }
@@ -281,8 +281,8 @@ const server = http.createServer(async (req, res) => {
     return res.end();
   }
   const url = new URL(req.url, 'http://internal');
-  if (req.method === 'GET' && url.pathname === '/health') return sendJson(req, res, 200, { ok: true, service: 'vibehackcheck-api' });
-  if (req.method === 'GET' && url.pathname === '/') return sendJson(req, res, 200, { service: 'VibeHackCheck API', endpoints: ['GET /health', 'POST /api/scan'] });
+  if (req.method === 'GET' && url.pathname === '/health') return sendJson(req, res, 200, { ok: true, service: 'vibeguard-api' });
+  if (req.method === 'GET' && url.pathname === '/') return sendJson(req, res, 200, { service: 'VibeGuard API', endpoints: ['GET /health', 'POST /api/scan'] });
   if (req.method !== 'POST' || url.pathname !== '/api/scan') return sendJson(req, res, 404, { error: 'Not found' });
 
   const ip = (req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
@@ -305,7 +305,7 @@ const server = http.createServer(async (req, res) => {
 });
 
 if (require.main === module) {
-  server.listen(PORT, () => console.log(`VibeHackCheck API on :${PORT}`));
+  server.listen(PORT, () => console.log(`VibeGuard API on :${PORT}`));
 }
 
 module.exports = { isPrivateIP, assertPublicURL, scanKeyPatterns, scoreChecks, runScan, server };

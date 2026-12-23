@@ -1,4 +1,4 @@
-# VibeHackCheck design direction
+# VibeGuard design direction
 
 Owner direction (Aman, Dec 23 2026): three reference screenshots, "ss use this". Anti-slop is the filter; this file is the direction.
 Reading this as: a working security tool for indie builders who shipped with AI. References decoded, none copied (no logos, artwork or copy):
