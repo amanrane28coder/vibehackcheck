@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VibeHackCheck: can a hacker break your vibe-coded app?</title>
+<meta name="description" content="Free security scan for apps built with AI. Paste your URL, get a score out of 100 and the exact fixes: exposed .env, API keys in the browser, open admin routes, missing headers.">
+<style>
+  :root{
+    --bg:#FAF9F6; --ink:#191919; --muted:#6E6A64; --accent:#C87555; --accent-dark:#A85A3E;
+    --line:#EAE8E3; --pass:#2E7D4F; --warn:#8A5A00; --fail:#B3382E;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{font-family:Inter,Geist,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:760px;margin:0 auto;padding:0 20px}
+  button,label[for],input[type=checkbox]{cursor:pointer}
+  button:disabled{cursor:not-allowed}
+  :focus-visible{outline:2px solid var(--accent-dark);outline-offset:2px}
+
+  header{border-bottom:1px solid var(--line)}
+  header .wrap{display:flex;justify-content:space-between;align-items:baseline;padding-top:20px;padding-bottom:20px}
+  .wordmark{font-weight:800;font-size:19px;letter-spacing:-.02em}
+  .wordmark span{color:var(--accent-dark)}
+  header nav a{color:var(--muted);text-decoration:none;font-size:15px;margin-left:22px}
+  header nav a:hover{color:var(--ink);text-decoration:underline}
+
+  main{padding:56px 0 24px}
+  h1{font-size:clamp(34px,7vw,54px);line-height:1.06;letter-spacing:-.03em;font-weight:800;max-width:14ch}
+  h1 em{font-style:normal;color:var(--accent-dark)}
+  .lede{margin-top:18px;font-size:18px;color:var(--muted);max-width:56ch}
+
+  .scan{margin-top:36px;border-top:2px solid var(--ink);padding-top:24px}
+  .scan label.field{display:block;font-size:14px;font-weight:700;margin-bottom:8px}
+  .row{display:flex;gap:10px}
+  input[type=url]{flex:1;min-width:0;min-height:52px;padding:13px 15px;font-size:16px;font-family:inherit;border:1px solid #D8D3C8;border-radius:8px;background:#fff;color:var(--ink)}
+  button{min-height:52px;padding:13px 24px;font-size:16px;font-family:inherit;font-weight:700;border-radius:8px;border:1px solid var(--accent-dark);background:var(--accent-dark);color:#fff}
+  button:hover{background:#964F34}
+  button:active{transform:translateY(1px)}
+  button.secondary{background:transparent;color:var(--ink);border-color:#D8D3C8}
+  button.secondary:hover{border-color:var(--ink);background:transparent}
+  .consent{display:flex;gap:10px;align-items:flex-start;margin-top:16px;font-size:14px;color:var(--muted);max-width:62ch}
+  .consent input{width:20px;height:20px;margin-top:1px;flex-shrink:0;accent-color:var(--accent-dark)}
+  .err{display:none;margin-top:16px;padding:12px 14px;border:1px solid #E3B7B2;border-radius:8px;background:#FDF1F0;color:var(--fail);font-size:15px}
+  .status-line{margin-top:16px;font-size:15px;color:var(--muted);display:none}
+
+  .result{margin-top:48px;display:none}
+  .sample-note{font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+  .score-row{display:flex;align-items:baseline;gap:24px;flex-wrap:wrap;margin-top:10px;border-bottom:1px solid var(--line);padding-bottom:20px}
+  .score{font-size:84px;font-weight:800;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums}
+  .score small{font-size:24px;color:var(--muted);font-weight:600}
+  .verdict{font-size:21px;font-weight:700}
+  .verdict-sub{color:var(--muted);max-width:44ch;margin-top:2px}
+  .checks{list-style:none}
+  .checks li{display:grid;grid-template-columns:64px 1fr;gap:16px;padding:16px 0;border-bottom:1px solid var(--line)}
+  .st{font-size:13px;font-weight:800;letter-spacing:.05em;padding-top:3px}
+  .st-pass{color:var(--pass)} .st-warn{color:var(--warn)} .st-fail{color:var(--fail)} .st-na{color:var(--muted)}
+  .checks h3{font-size:16px;font-weight:700}
+  .checks p{font-size:15px;color:var(--muted)}
+  .checks .fix{color:var(--ink);margin-top:3px}
+  .checks .fix b{color:var(--accent-dark)}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em}
+
+  section{padding:44px 0 8px}
+  h2{font-size:26px;letter-spacing:-.02em;margin-bottom:10px}
+  section p{color:var(--muted);max-width:62ch}
+  .plain-list{list-style:none;margin-top:18px;border-top:1px solid var(--line)}
+  .plain-list li{padding:15px 0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:230px 1fr;gap:20px}
+  .plain-list b{font-size:16px}
+  .plain-list span{color:var(--muted);font-size:15px}
+
+  .price{margin-top:44px;border-top:2px solid var(--ink);padding-top:24px}
+  .amount{font-size:38px;font-weight:800;letter-spacing:-.02em}
+  .amount span{font-size:16px;color:var(--muted);font-weight:600}
+  .price ul{margin:14px 0 20px 18px;color:var(--muted)}
+  .price li{margin:5px 0}
+  .coming{font-size:14px;color:var(--muted);margin-top:10px}
+
+  footer{margin-top:56px;border-top:1px solid var(--line);padding:24px 0 44px;color:var(--muted);font-size:14px}
+  .toast{display:none;position:fixed;left:20px;right:20px;bottom:20px;max-width:520px;margin:0 auto;background:var(--ink);color:var(--bg);padding:14px 18px;border-radius:8px;font-size:15px}
+
+  @media (max-width:640px){
+    main{padding-top:40px}
+    .row{flex-direction:column}
+    .row button{width:100%}
+    header nav a{margin-left:16px}
+    .score{font-size:64px}
+    .checks li{grid-template-columns:56px 1fr;gap:12px}
+    .plain-list li{grid-template-columns:1fr;gap:4px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{transition:none!important;animation:none!important}
+    button:active{transform:none}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="wordmark">Vibe<span>Hack</span>Check</div>
+    <nav aria-label="Page">
+      <a href="#checks">What it checks</a>
+      <a href="#report">Full report</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <h1>You vibe-coded it. Can a hacker <em>break it?</em></h1>
+    <p class="lede">Paste your app URL. The scan runs the surface checks attackers try first, scores you out of 100, and gives the exact fix for every failure. It takes about ten seconds.</p>
+
+    <form class="scan" id="scanForm" novalidate>
+      <label class="field" for="url">Your app URL</label>
+      <div class="row">
+        <input type="url" id="url" name="url" placeholder="https://your-app.vercel.app" autocomplete="url" inputmode="url">
+        <button type="submit" id="scanBtn">Scan my app</button>
+        <button type="button" class="secondary" id="demoBtn">Demo scan</button>
+      </div>
+      <label class="consent" for="consent">
+        <input type="checkbox" id="consent">
+        <span>I own this app or have permission to scan it. Checks are benign: no exploitation, no brute force, and secret values are never shown or stored.</span>
+      </label>
+      <p class="status-line" id="statusLine" role="status"></p>
+      <p class="err" id="err" role="alert"></p>
+    </form>
+
+    <div class="result" id="result" aria-live="polite">
+      <p class="sample-note" id="resultLabel">Sample result</p>
+      <div class="score-row">
+        <div class="score"><span id="scoreNum">63</span><small>/100</small></div>
+        <div>
+          <p class="verdict" id="verdict">Fixable gaps.</p>
+          <p class="verdict-sub" id="verdictSub">Example output from a demo app. Your scan replaces this with your real result.</p>
+        </div>
+      </div>
+      <ul class="checks" id="checks"></ul>
+    </div>
+
+    <section id="checks">
+      <h2>What the scan checks</h2>
+      <p>Fourteen automated checks on the surface an attacker sees without logging in. Anything that needs a logged-in test is listed separately in the full report, with steps you run yourself.</p>
+      <ul class="plain-list">
+        <li><b><code>/.env</code> and <code>/.git</code> exposure</b><span>One deploy mistake and your database password is a public download. Probed by status only, contents are never read back to you.</span></li>
+        <li><b>API keys in page source</b><span>Keys shipped in frontend code get scraped and your quota gets burned. Reported by type and count, values redacted.</span></li>
+        <li><b>Admin and login routes</b><span>What <code>/admin</code> and <code>/login</code> actually return to a stranger. Hiding the link is not auth.</span></li>
+        <li><b>Security headers</b><span>CSP, HSTS, framing and content-type headers. The free wins most AI-built apps skip.</span></li>
+        <li><b>Cookies, mixed content, source maps</b><span>Session cookie flags, http assets on an https page, and source maps that hand over your original code.</span></li>
+      </ul>
+    </section>
+
+    <section class="price" id="report">
+      <h2>Full report</h2>
+      <p class="amount">₹1,499 <span>or $19, one time</span></p>
+      <ul>
+        <li>Every automated check with copy-paste fixes for your stack</li>
+        <li>Guided manual tests: changing IDs in the URL, editing prices, ordering minus one item, faking a payment, reusing a coupon, signing up as admin, guessing login codes, prompt injection, script in a username, uploading a non-photo, querying the database directly</li>
+        <li>A re-scan after your fixes, so the new score is on record</li>
+      </ul>
+      <button type="button" id="buyBtn">Get the full report</button>
+      <p class="coming" id="buyNote">Checkout opens soon. The free scan above is the product; the report is the manual half.</p>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">VibeHackCheck runs surface checks. It is not a penetration test. Only scan apps you own or have permission to test.</div>
+</footer>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+  // Set to the Railway backend URL after deploy, for example "https://vibehackcheck-api.up.railway.app"
+  window.API_BASE = window.API_BASE || "API_BASE_TODO";
+  const PAYMENT_LINK_TODO = ""; // TODO: Razorpay payment link, visible label says checkout opens soon
+
+  const $ = id => document.getElementById(id);
+  const SAMPLE = {
+    score: 63,
+    checks: [
+      {label:"HTTPS enforced", status:"pass", detail:"Final URL is HTTPS.", fix:""},
+      {label:"/.env not exposed", status:"fail", detail:"/.env returned HTTP 200. Secrets may be public.", fix:"Block dotfiles at the host and rotate any secret that was in the file."},
+      {label:"No API keys in page source", status:"pass", detail:"No known key patterns in homepage HTML or JS.", fix:""},
+      {label:"Content-Security-Policy", status:"fail", detail:"Header missing.", fix:"Add a CSP header. Start with default-src 'self' and tighten from there."},
+      {label:"/admin route", status:"warn", detail:"/admin exists (200). Verify it requires auth and role on the server.", fix:"Gate admin routes server-side. Hiding the link is not protection."}
+    ]
+  };
+
+  function esc(s){ const d=document.createElement('div'); d.textContent=s; return d.innerHTML; }
+  function renderChecks(checks){
+    $('checks').innerHTML = checks.map(c =>
+      `<li><span class="st st-${c.status}">${c.status.toUpperCase()}</span>
+       <div><h3>${esc(c.label)}</h3><p>${esc(c.detail)}</p>
+       ${c.status!=='pass' && c.fix ? `<p class="fix"><b>Fix:</b> ${esc(c.fix)}</p>` : ''}</div></li>`
+    ).join('');
+  }
+  renderChecks(SAMPLE.checks);
+  $('result').style.display = 'block';
+
+  function toast(msg){ const t=$('toast'); t.textContent=msg; t.style.display='block'; setTimeout(()=>t.style.display='none',3400); }
+  function showErr(msg){ const e=$('err'); e.textContent=msg; e.style.display='block'; }
+
+  $('buyBtn').addEventListener('click', () => {
+    if (PAYMENT_LINK_TODO) location.href = PAYMENT_LINK_TODO;
+    else toast('Checkout is not open yet. Run the free scan first.');
+  });
+  $('demoBtn').addEventListener('click', () => {
+    $('url').value = 'https://example.com';
+    $('consent').checked = true;
+    runScan();
+  });
+  $('scanForm').addEventListener('submit', e => { e.preventDefault(); runScan(); });
+
+  async function runScan(){
+    $('err').style.display = 'none';
+    const url = $('url').value.trim();
+    if (!url) return showErr('Paste your app URL first.');
+    if (!$('consent').checked) return showErr('Tick the consent box. Only scan apps you own or have permission for.');
+    if (window.API_BASE === 'API_BASE_TODO') return showErr('The scan backend is not connected yet. The sample result below shows the format.');
+    const btn = $('scanBtn'), status = $('statusLine');
+    btn.disabled = true; btn.textContent = 'Scanning';
+    status.textContent = 'Running checks against ' + url + ' ...';
+    status.style.display = 'block';
+    try {
+      const res = await fetch(window.API_BASE.replace(/\/$/,'') + '/api/scan', {
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({ url, consent:true })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Scan failed. Try again.');
+      $('resultLabel').textContent = 'Your result';
+      $('scoreNum').textContent = data.score;
+      const v = data.score>=85 ? ['Solid surface.','Attackers will have to work for it. Run the manual tests before you charge money.']
+        : data.score>=60 ? ['Fixable gaps.','Nothing fatal on the surface, but the failures below are what gets scraped first.']
+        : ['Exposed.','Fix the FAIL rows before you share this link. Some take minutes to exploit.'];
+      $('verdict').textContent = v[0];
+      $('verdictSub').textContent = v[1] + ' Scanned ' + data.finalUrl + '.';
+      renderChecks(data.checks);
+      status.style.display = 'none';
+      $('result').scrollIntoView({behavior:'smooth'});
+    } catch(e){
+      status.style.display = 'none';
+      showErr(e.message);
+    }
+    btn.disabled = false; btn.textContent = 'Scan my app';
+  }
+</script>
+</body>
+</html>
