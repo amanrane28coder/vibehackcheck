@@ -7,90 +7,136 @@
 <meta name="description" content="Free security scan for apps built with AI. Paste your URL, get a score out of 100 and the exact fixes: exposed .env, API keys in the browser, open admin routes, missing headers.">
 <style>
   :root{
-    --bg:#FAF9F6; --ink:#191919; --muted:#6E6A64; --accent:#C87555; --accent-dark:#A85A3E;
-    --line:#EAE8E3; --pass:#2E7D4F; --warn:#8A5A00; --fail:#B3382E;
+    --bg:#FAF9F6; --paper:#F3F0E9; --ink:#191919; --muted:#6E6A64; --faint:#8A857C;
+    --accent:#C87555; --accent-dark:#A85A3E; --accent-deep:#964F34;
+    --line:#E7E2D8; --line-strong:#D8D2C4; --field:#FFFFFF;
+    --pass:#2E7D4F; --warn:#8A5A00; --fail:#B3382E;
+    --ease-out:cubic-bezier(.23,1,.32,1);
+    --ease-in-out:cubic-bezier(.77,0,.175,1);
+    --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+    --sans:Inter,Geist,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
   }
   *{box-sizing:border-box;margin:0;padding:0}
-  html{-webkit-text-size-adjust:100%}
-  body{font-family:Inter,Geist,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55;-webkit-font-smoothing:antialiased}
-  .wrap{max-width:760px;margin:0 auto;padding:0 20px}
+  html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+  body{font-family:var(--sans);background:var(--bg);color:var(--ink);line-height:1.6;font-size:16px;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+  ::selection{background:#EFD9CE;color:var(--ink)}
+  .wrap{max-width:780px;margin:0 auto;padding:0 24px}
   button,label[for],input[type=checkbox]{cursor:pointer}
   button:disabled{cursor:not-allowed}
-  :focus-visible{outline:2px solid var(--accent-dark);outline-offset:2px}
+  :focus-visible{outline:2px solid var(--accent-dark);outline-offset:3px;border-radius:4px}
+  a{transition:color 160ms ease}
 
+  /* Header: hairline, baseline aligned, one accent tick in the wordmark */
   header{border-bottom:1px solid var(--line)}
-  header .wrap{display:flex;justify-content:space-between;align-items:baseline;padding-top:20px;padding-bottom:20px}
-  .wordmark{font-weight:800;font-size:19px;letter-spacing:-.02em}
+  header .wrap{display:flex;justify-content:space-between;align-items:baseline;gap:24px;padding-top:22px;padding-bottom:22px}
+  .wordmark{font-weight:800;font-size:19px;letter-spacing:-.025em;white-space:nowrap}
   .wordmark span{color:var(--accent-dark)}
-  header nav a{color:var(--muted);text-decoration:none;font-size:15px;margin-left:22px}
-  header nav a:hover{color:var(--ink);text-decoration:underline}
+  header nav{display:flex;gap:26px}
+  header nav a{color:var(--muted);text-decoration:none;font-size:14.5px;font-weight:500;padding:4px 0;border-bottom:1px solid transparent;transition:color 160ms ease,border-color 160ms ease}
+  header nav a:hover{color:var(--ink);border-bottom-color:var(--accent)}
 
-  main{padding:56px 0 24px}
-  h1{font-size:clamp(34px,7vw,54px);line-height:1.06;letter-spacing:-.03em;font-weight:800;max-width:14ch}
-  h1 em{font-style:normal;color:var(--accent-dark)}
-  .lede{margin-top:18px;font-size:18px;color:var(--muted);max-width:56ch}
+  main{padding:72px 0 24px}
+  .kicker{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent-dark);margin-bottom:22px}
+  .kicker::before{content:"";display:inline-block;width:26px;height:1px;background:var(--accent);vertical-align:middle;margin-right:12px}
+  h1{font-family:var(--serif);font-size:clamp(40px,7.5vw,62px);line-height:1.04;letter-spacing:-.015em;font-weight:600;max-width:15ch;text-wrap:balance}
+  h1 em{font-style:italic;color:var(--accent-dark)}
+  .lede{margin-top:24px;font-size:18.5px;line-height:1.62;color:var(--muted);max-width:57ch;text-wrap:pretty}
+  .lede strong{color:var(--ink);font-weight:650}
 
-  .scan{margin-top:36px;border-top:2px solid var(--ink);padding-top:24px}
-  .scan label.field{display:block;font-size:14px;font-weight:700;margin-bottom:8px}
+  /* Scan form: the product, ruled off like a report header */
+  .scan{margin-top:44px;border-top:2px solid var(--ink);padding-top:28px}
+  .scan label.field{display:block;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-bottom:10px}
   .row{display:flex;gap:10px}
-  input[type=url]{flex:1;min-width:0;min-height:52px;padding:13px 15px;font-size:16px;font-family:inherit;border:1px solid #D8D3C8;border-radius:8px;background:#fff;color:var(--ink)}
-  button{min-height:52px;padding:13px 24px;font-size:16px;font-family:inherit;font-weight:700;border-radius:8px;border:1px solid var(--accent-dark);background:var(--accent-dark);color:#fff}
-  button:hover{background:#964F34}
-  button:active{transform:translateY(1px)}
-  button.secondary{background:transparent;color:var(--ink);border-color:#D8D3C8}
+  input[type=url]{flex:1;min-width:0;min-height:54px;padding:14px 16px;font-size:16px;font-family:var(--mono);letter-spacing:-.01em;border:1px solid var(--line-strong);border-radius:8px;background:var(--field);color:var(--ink);transition:border-color 160ms ease,box-shadow 160ms ease}
+  input[type=url]::placeholder{color:var(--faint)}
+  input[type=url]:hover{border-color:#BDB5A2}
+  input[type=url]:focus{outline:none;border-color:var(--accent-dark);box-shadow:0 0 0 3px rgba(200,117,85,.22)}
+  button{min-height:54px;padding:14px 26px;font-size:16px;font-family:inherit;font-weight:700;letter-spacing:-.01em;border-radius:8px;border:1px solid var(--accent-dark);background:var(--accent-dark);color:#fff;transition:background-color 160ms ease,border-color 160ms ease,color 160ms ease,transform 160ms var(--ease-out),opacity 160ms ease}
+  button:hover{background:var(--accent-deep);border-color:var(--accent-deep)}
+  button:active{transform:scale(.97)}
+  button:disabled{opacity:.62;transform:none}
+  button.secondary{background:transparent;color:var(--ink);border-color:var(--line-strong)}
   button.secondary:hover{border-color:var(--ink);background:transparent}
-  .consent{display:flex;gap:10px;align-items:flex-start;margin-top:16px;font-size:14px;color:var(--muted);max-width:62ch}
+  .consent{display:flex;gap:11px;align-items:flex-start;margin-top:18px;font-size:14px;line-height:1.55;color:var(--muted);max-width:64ch}
   .consent input{width:20px;height:20px;margin-top:1px;flex-shrink:0;accent-color:var(--accent-dark)}
-  .err{display:none;margin-top:16px;padding:12px 14px;border:1px solid #E3B7B2;border-radius:8px;background:#FDF1F0;color:var(--fail);font-size:15px}
-  .status-line{margin-top:16px;font-size:15px;color:var(--muted);display:none}
+  .err{display:none;margin-top:18px;padding:13px 16px;border:1px solid #E3B7B2;border-radius:8px;background:#FDF1F0;color:var(--fail);font-size:15px}
+  .err.show{display:block;animation:rise 220ms var(--ease-out)}
+  .status-line{margin-top:18px;font-size:14.5px;color:var(--muted);display:none;font-variant-numeric:tabular-nums}
+  .status-line.show{display:block}
+  .progress{display:none;height:2px;background:var(--line);margin-top:12px;overflow:hidden;border-radius:2px}
+  .progress.show{display:block}
+  .progress i{display:block;height:100%;width:38%;background:var(--accent);transform-origin:left;animation:sweep 1.15s var(--ease-in-out) infinite}
+  @keyframes sweep{0%{transform:translateX(-110%)}100%{transform:translateX(285%)}}
+  @keyframes rise{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
 
-  .result{margin-top:48px;display:none}
-  .sample-note{font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
-  .score-row{display:flex;align-items:baseline;gap:24px;flex-wrap:wrap;margin-top:10px;border-bottom:1px solid var(--line);padding-bottom:20px}
-  .score{font-size:84px;font-weight:800;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums}
-  .score small{font-size:24px;color:var(--muted);font-weight:600}
-  .verdict{font-size:21px;font-weight:700}
-  .verdict-sub{color:var(--muted);max-width:44ch;margin-top:2px}
-  .checks{list-style:none}
-  .checks li{display:grid;grid-template-columns:64px 1fr;gap:16px;padding:16px 0;border-bottom:1px solid var(--line)}
-  .st{font-size:13px;font-weight:800;letter-spacing:.05em;padding-top:3px}
+  /* Result: ruled report rows, numbered, status word plus dot */
+  .result{margin-top:60px;display:none}
+  .result.show{display:block}
+  .sample-note{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+  .score-row{display:flex;align-items:flex-end;gap:30px;flex-wrap:wrap;margin-top:14px;border-bottom:1px solid var(--line);padding-bottom:26px}
+  .score{font-family:var(--serif);font-size:96px;font-weight:600;letter-spacing:-.03em;line-height:.92;font-variant-numeric:tabular-nums}
+  .score small{font-family:var(--sans);font-size:22px;color:var(--faint);font-weight:600;letter-spacing:0}
+  .verdict{font-family:var(--serif);font-size:27px;font-weight:600;letter-spacing:-.01em;line-height:1.15}
+  .verdict-sub{color:var(--muted);max-width:45ch;margin-top:6px;font-size:15.5px;text-wrap:pretty;overflow-wrap:anywhere}
+  .checks{list-style:none;counter-reset:check}
+  .checks li{display:grid;grid-template-columns:34px 78px 1fr;gap:16px;padding:19px 10px;margin:0 -10px;border-bottom:1px solid var(--line);transition:background-color 160ms ease}
+  .checks li:hover{background:var(--paper)}
+  .checks li.reveal{animation:rise 260ms var(--ease-out) both}
+  .num{font-family:var(--mono);font-size:12.5px;color:var(--faint);padding-top:4px;font-variant-numeric:tabular-nums}
+  .st{font-size:12.5px;font-weight:800;letter-spacing:.07em;padding-top:3px;white-space:nowrap}
+  .st::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:currentColor;margin-right:7px;vertical-align:1px}
   .st-pass{color:var(--pass)} .st-warn{color:var(--warn)} .st-fail{color:var(--fail)} .st-na{color:var(--muted)}
-  .checks h3{font-size:16px;font-weight:700}
-  .checks p{font-size:15px;color:var(--muted)}
-  .checks .fix{color:var(--ink);margin-top:3px}
+  .checks h3{font-size:16px;font-weight:700;letter-spacing:-.01em;line-height:1.35}
+  .checks p{font-size:15px;color:var(--muted);margin-top:3px;max-width:62ch;text-wrap:pretty}
+  .checks .fix{color:var(--ink)}
   .checks .fix b{color:var(--accent-dark)}
-  code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em}
+  code{font-family:var(--mono);font-size:.92em;background:var(--paper);padding:1px 5px;border-radius:4px}
 
-  section{padding:44px 0 8px}
-  h2{font-size:26px;letter-spacing:-.02em;margin-bottom:10px}
-  section p{color:var(--muted);max-width:62ch}
-  .plain-list{list-style:none;margin-top:18px;border-top:1px solid var(--line)}
-  .plain-list li{padding:15px 0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:230px 1fr;gap:20px}
-  .plain-list b{font-size:16px}
-  .plain-list span{color:var(--muted);font-size:15px}
+  section{padding:64px 0 8px;scroll-margin-top:24px}
+  h2{font-family:var(--serif);font-size:32px;font-weight:600;letter-spacing:-.015em;line-height:1.12;margin-bottom:12px;text-wrap:balance}
+  section>p{color:var(--muted);max-width:64ch;text-wrap:pretty}
+  .plain-list{list-style:none;margin-top:26px;border-top:1px solid var(--line)}
+  .plain-list li{padding:18px 10px;margin:0 -10px;border-bottom:1px solid var(--line);display:grid;grid-template-columns:248px 1fr;gap:24px;transition:background-color 160ms ease}
+  .plain-list li:hover{background:var(--paper)}
+  .plain-list b{font-size:16px;letter-spacing:-.01em;line-height:1.4}
+  .plain-list span{color:var(--muted);font-size:15px;text-wrap:pretty}
 
-  .price{margin-top:44px;border-top:2px solid var(--ink);padding-top:24px}
-  .amount{font-size:38px;font-weight:800;letter-spacing:-.02em}
-  .amount span{font-size:16px;color:var(--muted);font-weight:600}
-  .price ul{margin:14px 0 20px 18px;color:var(--muted)}
-  .price li{margin:5px 0}
-  .coming{font-size:14px;color:var(--muted);margin-top:10px}
+  .price{margin-top:64px;border-top:2px solid var(--ink);padding-top:32px}
+  .amount{font-family:var(--serif);font-size:46px;font-weight:600;letter-spacing:-.02em;line-height:1.05;font-variant-numeric:tabular-nums}
+  .amount span{font-family:var(--sans);font-size:16px;color:var(--muted);font-weight:600}
+  .price ul{list-style:none;margin:22px 0 26px;border-top:1px solid var(--line)}
+  .price li{padding:13px 0;border-bottom:1px solid var(--line);color:var(--muted);font-size:15.5px;max-width:66ch}
+  .price li::before{content:"+";font-family:var(--mono);color:var(--accent-dark);font-weight:700;margin-right:12px}
+  .coming{font-size:14px;color:var(--muted);margin-top:14px}
 
-  footer{margin-top:56px;border-top:1px solid var(--line);padding:24px 0 44px;color:var(--muted);font-size:14px}
-  .toast{display:none;position:fixed;left:20px;right:20px;bottom:20px;max-width:520px;margin:0 auto;background:var(--ink);color:var(--bg);padding:14px 18px;border-radius:8px;font-size:15px}
+  footer{margin-top:72px;border-top:1px solid var(--line);padding:28px 0 52px;color:var(--muted);font-size:14px}
+  footer .wrap{display:flex;justify-content:space-between;gap:28px;flex-wrap:wrap}
+  footer p{max-width:58ch}
+  .toast{position:fixed;left:20px;right:20px;bottom:20px;max-width:520px;margin:0 auto;background:var(--ink);color:var(--bg);padding:15px 19px;border-radius:8px;font-size:15px;opacity:0;transform:translateY(8px) scale(.98);pointer-events:none;transition:opacity 220ms var(--ease-out),transform 220ms var(--ease-out)}
+  .toast.show{opacity:1;transform:none}
 
   @media (max-width:640px){
-    main{padding-top:40px}
+    .wrap{padding:0 18px}
+    main{padding-top:44px}
+    header .wrap{padding-top:18px;padding-bottom:18px}
+    header nav{gap:18px}
+    header nav a{font-size:14px}
     .row{flex-direction:column}
     .row button{width:100%}
-    header nav a{margin-left:16px}
-    .score{font-size:64px}
-    .checks li{grid-template-columns:56px 1fr;gap:12px}
-    .plain-list li{grid-template-columns:1fr;gap:4px}
+    .score{font-size:72px}
+    .score-row{gap:16px;align-items:flex-start;flex-direction:column}
+    .checks li{grid-template-columns:64px 1fr;gap:10px;padding:17px 6px;margin:0 -6px}
+    .num{display:none}
+    .plain-list li{grid-template-columns:1fr;gap:5px;padding:16px 6px;margin:0 -6px}
+    section{padding-top:48px}
+    .amount{font-size:38px}
   }
   @media (prefers-reduced-motion:reduce){
-    *{transition:none!important;animation:none!important}
+    html{scroll-behavior:auto}
+    *,*::before,*::after{transition:none!important;animation:none!important}
     button:active{transform:none}
+    .toast{transform:none}
   }
 </style>
 </head>
@@ -107,13 +153,14 @@
 
 <main>
   <div class="wrap">
+    <p class="kicker">Free surface scan</p>
     <h1>You vibe-coded it. Can a hacker <em>break it?</em></h1>
-    <p class="lede">Paste your app URL. The scan runs the surface checks attackers try first, scores you out of 100, and gives the exact fix for every failure. It takes about ten seconds.</p>
+    <p class="lede">Paste your app URL. The scan runs the surface checks attackers try first, <strong>scores you out of 100</strong>, and gives the exact fix for every failure. It takes about ten seconds.</p>
 
     <form class="scan" id="scanForm" novalidate>
       <label class="field" for="url">Your app URL</label>
       <div class="row">
-        <input type="url" id="url" name="url" placeholder="https://your-app.vercel.app" autocomplete="url" inputmode="url">
+        <input type="url" id="url" name="url" placeholder="https://your-app.vercel.app" autocomplete="url" inputmode="url" spellcheck="false">
         <button type="submit" id="scanBtn">Scan my app</button>
         <button type="button" class="secondary" id="demoBtn">Demo scan</button>
       </div>
@@ -122,6 +169,7 @@
         <span>I own this app or have permission to scan it. Checks are benign: no exploitation, no brute force, and secret values are never shown or stored.</span>
       </label>
       <p class="status-line" id="statusLine" role="status"></p>
+      <div class="progress" id="progress" aria-hidden="true"><i></i></div>
       <p class="err" id="err" role="alert"></p>
     </form>
 
@@ -164,14 +212,17 @@
 </main>
 
 <footer>
-  <div class="wrap">VibeHackCheck runs surface checks. It is not a penetration test. Only scan apps you own or have permission to test.</div>
+  <div class="wrap">
+    <p>VibeHackCheck runs surface checks. It is not a penetration test. Only scan apps you own or have permission to test.</p>
+    <p>Secret values are never shown or stored.</p>
+  </div>
 </footer>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
-  // Set to the Railway backend URL after deploy, for example "https://vibehackcheck-api.up.railway.app"
   window.API_BASE = window.API_BASE || "https://vibehackcheck-production.up.railway.app";
   const PAYMENT_LINK_TODO = ""; // TODO: Razorpay payment link, visible label says checkout opens soon
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const $ = id => document.getElementById(id);
   const SAMPLE = {
@@ -186,18 +237,37 @@
   };
 
   function esc(s){ const d=document.createElement('div'); d.textContent=s; return d.innerHTML; }
-  function renderChecks(checks){
-    $('checks').innerHTML = checks.map(c =>
-      `<li><span class="st st-${c.status}">${c.status.toUpperCase()}</span>
+  function renderChecks(checks, animate){
+    $('checks').innerHTML = checks.map((c,i) =>
+      `<li${animate && !reducedMotion ? ` class="reveal" style="animation-delay:${Math.min(i*36,360)}ms"` : ''}>
+       <span class="num">${String(i+1).padStart(2,'0')}</span>
+       <span class="st st-${c.status}">${c.status.toUpperCase()}</span>
        <div><h3>${esc(c.label)}</h3><p>${esc(c.detail)}</p>
        ${c.status!=='pass' && c.fix ? `<p class="fix"><b>Fix:</b> ${esc(c.fix)}</p>` : ''}</div></li>`
     ).join('');
   }
-  renderChecks(SAMPLE.checks);
-  $('result').style.display = 'block';
+  function countScore(target){
+    const el = $('scoreNum');
+    if (reducedMotion) { el.textContent = target; return; }
+    const start = performance.now(), dur = 620;
+    (function tick(now){
+      const t = Math.min((now-start)/dur, 1);
+      const eased = 1 - Math.pow(1-t, 4);
+      el.textContent = Math.round(target * eased);
+      if (t < 1) requestAnimationFrame(tick);
+    })(start);
+  }
+  renderChecks(SAMPLE.checks, false);
+  $('result').classList.add('show');
 
-  function toast(msg){ const t=$('toast'); t.textContent=msg; t.style.display='block'; setTimeout(()=>t.style.display='none',3400); }
-  function showErr(msg){ const e=$('err'); e.textContent=msg; e.style.display='block'; }
+  let toastTimer;
+  function toast(msg){
+    const t=$('toast'); t.textContent=msg; t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer=setTimeout(()=>t.classList.remove('show'),3400);
+  }
+  function showErr(msg){ const e=$('err'); e.textContent=msg; e.classList.remove('show'); void e.offsetWidth; e.classList.add('show'); }
+  function hideErr(){ $('err').classList.remove('show'); }
 
   $('buyBtn').addEventListener('click', () => {
     if (PAYMENT_LINK_TODO) location.href = PAYMENT_LINK_TODO;
@@ -210,16 +280,20 @@
   });
   $('scanForm').addEventListener('submit', e => { e.preventDefault(); runScan(); });
 
+  const PHASES = ['Resolving the host', 'Probing exposed routes', 'Reading security headers', 'Checking page source for keys', 'Scoring the surface'];
   async function runScan(){
-    $('err').style.display = 'none';
+    hideErr();
     const url = $('url').value.trim();
-    if (!url) return showErr('Paste your app URL first.');
+    if (!url) { showErr('Paste your app URL first.'); $('url').focus(); return; }
     if (!$('consent').checked) return showErr('Tick the consent box. Only scan apps you own or have permission for.');
     if (window.API_BASE === 'API_BASE_TODO') return showErr('The scan backend is not connected yet. The sample result below shows the format.');
-    const btn = $('scanBtn'), status = $('statusLine');
-    btn.disabled = true; btn.textContent = 'Scanning';
-    status.textContent = 'Running checks against ' + url + ' ...';
-    status.style.display = 'block';
+    const btn = $('scanBtn'), demo = $('demoBtn'), status = $('statusLine'), bar = $('progress');
+    btn.disabled = true; demo.disabled = true; btn.textContent = 'Scanning';
+    status.classList.add('show'); bar.classList.add('show');
+    let phase = 0;
+    const setPhase = () => { status.textContent = PHASES[Math.min(phase, PHASES.length-1)] + ' on ' + url; phase++; };
+    setPhase();
+    const phaseTimer = setInterval(setPhase, 1800);
     try {
       const res = await fetch(window.API_BASE.replace(/\/$/,'') + '/api/scan', {
         method:'POST', headers:{'Content-Type':'application/json'},
@@ -228,20 +302,21 @@
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Scan failed. Try again.');
       $('resultLabel').textContent = 'Your result';
-      $('scoreNum').textContent = data.score;
+      countScore(data.score);
       const v = data.score>=85 ? ['Solid surface.','Attackers will have to work for it. Run the manual tests before you charge money.']
         : data.score>=60 ? ['Fixable gaps.','Nothing fatal on the surface, but the failures below are what gets scraped first.']
         : ['Exposed.','Fix the FAIL rows before you share this link. Some take minutes to exploit.'];
       $('verdict').textContent = v[0];
       $('verdictSub').textContent = v[1] + ' Scanned ' + data.finalUrl + '.';
-      renderChecks(data.checks);
-      status.style.display = 'none';
-      $('result').scrollIntoView({behavior:'smooth'});
+      renderChecks(data.checks, true);
+      $('result').scrollIntoView({behavior: reducedMotion ? 'auto' : 'smooth', block:'start'});
     } catch(e){
-      status.style.display = 'none';
       showErr(e.message);
+    } finally {
+      clearInterval(phaseTimer);
+      status.classList.remove('show'); bar.classList.remove('show');
+      btn.disabled = false; demo.disabled = false; btn.textContent = 'Scan my app';
     }
-    btn.disabled = false; btn.textContent = 'Scan my app';
   }
 </script>
 </body>

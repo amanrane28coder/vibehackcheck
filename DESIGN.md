@@ -12,7 +12,7 @@ Reading this as: a working security tool for indie builders who shipped with AI,
 - Status colors only where they carry meaning: pass green, warn amber, fail red, always paired with the word PASS, WARN or FAIL.
 
 ## Type
-Inter or Geist-style sans, system stack fallback. Editorial headline, tight tracking, left aligned. Numbers tabular where scores and counts appear. No monospace decoration; mono only for literal paths like `/.env`.
+Sans (Inter/Geist-style, system fallback) for UI and body; editorial serif (Iowan/Palatino/Georgia stack, no webfont) for headline, verdict, score and price, so display type is distinct from UI type. Left aligned, text-wrap balance on headings, pretty on body, measure capped near 64ch. Numbers tabular where scores and counts appear. Mono only for literal paths, the URL field, kickers and row numbers.
 
 ## Layout
 - The working product is the hero: scan input first, a labeled sample result under it. No marketing sections before the tool.
@@ -27,4 +27,4 @@ No gradients, neon, purple, glass, template sections, badge pills, fake stats, e
 Plain and specific. Name the actual check, the actual risk, the actual fix. No hype words, no invented numbers, no testimonials. Price stated once, plainly.
 
 ## Motion
-Hover and focus states only. No scroll animations, no loops. Respect prefers-reduced-motion.
+Emil Kowalski rules: custom ease-out `cubic-bezier(.23,1,.32,1)`, UI under 300ms, transform/opacity only, never `transition: all`, never scale(0), button press scale(.97) at 160ms. Motion only where it reports state: scan phase line plus progress sweep, score count-up (620ms, result is rare), staggered check-row reveal (36ms steps, capped), toast/error rise. No scroll animations, no decorative loops. prefers-reduced-motion kills all of it, including smooth scroll. Polish references (principles only, nothing installed): Emil design-eng, Impeccable (tinted neutrals, restrained accent, type hierarchy, no side-stripe/gradient text), Taste (real product UI over decoration; no photo, a security report is the visual), anti-slop gate.
